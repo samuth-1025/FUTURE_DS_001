@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnIQ — Retention Intelligence Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-icon">◈</span>
+    <span class="brand-name">ChurnIQ</span>
+  </div>
+  <nav class="nav">
+    <a href="#" class="nav-item active" data-page="overview">
+      <span class="nav-icon">⬡</span> Overview
+    </a>
+    <a href="#" class="nav-item" data-page="cohorts">
+      <span class="nav-icon">⬡</span> Cohort Analysis
+    </a>
+    <a href="#" class="nav-item" data-page="trends">
+      <span class="nav-icon">⬡</span> Monthly Trends
+    </a>
+    <a href="#" class="nav-item" data-page="predictor">
+      <span class="nav-icon">⬡</span> Churn Predictor
+    </a>
+    <a href="#" class="nav-item" data-page="customers">
+      <span class="nav-icon">⬡</span> Customers
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="model-badge">ML Model AUC <span id="sidebar-auc">—</span></span>
+  </div>
+</aside>
+
+<!-- ── Main content ──────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="page-title">Overview</h1>
+      <span class="page-sub">Subscription Churn & Retention Intelligence</span>
+    </div>
+    <div class="topbar-right">
+      <span class="live-dot"></span>
+      <span class="live-label">Live data</span>
+    </div>
+  </header>
+
+  <!-- ── PAGE: OVERVIEW ──────────────────────────────────────────────────── -->
+  <section class="page active" id="page-overview">
+
+    <!-- KPI strip -->
+    <div class="kpi-grid">
+      <div class="kpi-card accent">
+        <div class="kpi-label">Churn Rate</div>
+        <div class="kpi-value" id="kpi-churn">—%</div>
+        <div class="kpi-sub">of all customers lost</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Customers</div>
+        <div class="kpi-value" id="kpi-active">—</div>
+        <div class="kpi-sub">currently subscribed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Monthly MRR</div>
+        <div class="kpi-value" id="kpi-mrr">—</div>
+        <div class="kpi-sub">recurring revenue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. Customer LTV</div>
+        <div class="kpi-value" id="kpi-ltv">—</div>
+        <div class="kpi-sub">lifetime value</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. Tenure</div>
+        <div class="kpi-value" id="kpi-tenure">—</div>
+        <div class="kpi-sub">days for active users</div>
+      </div>
+    </div>
+
+    <!-- Charts row 1 -->
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <h2>Churn Rate by Plan</h2>
+          <p>Compare retention across subscription tiers</p>
+        </div>
+        <div class="chart-body">
+          <canvas id="chart-plan-churn"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2>Churn Reasons</h2>
+          <p>Why customers leave</p>
+        </div>
+        <div class="chart-body">
+          <canvas id="chart-reasons"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts row 2 -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2>LTV Distribution</h2>
+          <p>Customer lifetime value spread</p>
+        </div>
+        <div class="chart-body">
+          <canvas id="chart-ltv"></canvas>
+        </div>
+      </div>
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <h2>Feature Importances</h2>
+          <p>ML model — top churn predictors</p>
+        </div>
+        <div class="chart-body">
+          <canvas id="chart-features"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="recs-card">
+      <h2>⚑ Actionable Recommendations</h2>
+      <div class="recs-grid">
+        <div class="rec-item">
+          <div class="rec-num">01</div>
+          <div class="rec-body">
+            <strong>Reduce Basic-plan price friction</strong>
+            <p>Basic plan has the highest churn rate (~45%). Offer annual billing discounts or a "starter success" call within the first 30 days to reduce early churn.</p>
+          </div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">02</div>
+          <div class="rec-body">
+            <strong>Target low-NPS customers proactively</strong>
+            <p>NPS score is the 3rd most important churn predictor. Trigger a check-in workflow for any customer scoring below 6.</p>
+          </div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">03</div>
+          <div class="rec-body">
+            <strong>Increase feature adoption</strong>
+            <p>Feature usage % is a top predictor. Customers using &lt;30% of features churn 2× faster. Launch in-app guided tours for underutilised features.</p>
+          </div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">04</div>
+          <div class="rec-body">
+            <strong>Support ticket early warning</strong>
+            <p>High support ticket volume correlates with churn. Flag accounts with 5+ tickets/month for a dedicated customer success manager.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── PAGE: COHORTS ───────────────────────────────────────────────────── -->
+  <section class="page" id="page-cohorts">
+    <div class="chart-card full">
+      <div class="chart-header">
+        <h2>Monthly Cohort Retention</h2>
+        <p>Percentage of customers retained from signup month over 6 months</p>
+      </div>
+      <div class="cohort-table-wrap">
+        <table class="cohort-table" id="cohort-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chart-card full">
+      <div class="chart-header">
+        <h2>Retention Curve</h2>
+        <p>Average retention rate across all cohorts by month offset</p>
+      </div>
+      <div class="chart-body tall">
+        <canvas id="chart-retention-curve"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PAGE: TRENDS ────────────────────────────────────────────────────── -->
+  <section class="page" id="page-trends">
+    <div class="chart-card full">
+      <div class="chart-header">
+        <h2>Monthly Signups vs Churn</h2>
+        <p>New customer acquisition against churn events over time</p>
+      </div>
+      <div class="chart-body tall">
+        <canvas id="chart-monthly-trends"></canvas>
+      </div>
+    </div>
+    <div class="chart-card full">
+      <div class="chart-header">
+        <h2>Net Customer Growth</h2>
+        <p>Net new customers per month (signups minus churn)</p>
+      </div>
+      <div class="chart-body tall">
+        <canvas id="chart-net-growth"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PAGE: PREDICTOR ─────────────────────────────────────────────────── -->
+  <section class="page" id="page-predictor">
+    <div class="predictor-layout">
+      <div class="predictor-form-card">
+        <h2>Churn Risk Predictor</h2>
+        <p>Enter customer attributes to predict churn probability using the trained Random Forest model.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plan</label>
+            <select id="pred-plan">
+              <option>Basic</option>
+              <option>Pro</option>
+              <option>Enterprise</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Industry</label>
+            <select id="pred-industry">
+              <option>SaaS</option>
+              <option>E-commerce</option>
+              <option>Healthcare</option>
+              <option>Finance</option>
+              <option>Education</option>
+              <option>Retail</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Monthly Revenue ($)</label>
+            <input type="number" id="pred-revenue" value="99" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Tenure (days)</label>
+            <input type="number" id="pred-tenure" value="180" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Monthly Logins</label>
+            <input type="number" id="pred-logins" value="8" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Support Tickets</label>
+            <input type="number" id="pred-tickets" value="2" min="0" />
+          </div>
+          <div class="form-group">
+            <label>NPS Score (1–10)</label>
+            <input type="number" id="pred-nps" value="7" min="1" max="10" />
+          </div>
+          <div class="form-group">
+            <label>Feature Usage (%)</label>
+            <input type="number" id="pred-feature" value="60" min="0" max="100" />
+          </div>
+        </div>
+        <button class="btn-predict" id="btn-predict">Predict Churn Risk</button>
+      </div>
+
+      <div class="predictor-result-card" id="predictor-result" style="display:none;">
+        <div class="result-risk-label" id="result-risk">—</div>
+        <div class="result-prob" id="result-prob">—%</div>
+        <div class="result-sub">churn probability</div>
+        <div class="result-gauge-wrap">
+          <canvas id="chart-gauge" width="240" height="140"></canvas>
+        </div>
+        <div class="result-advice" id="result-advice"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PAGE: CUSTOMERS ─────────────────────────────────────────────────── -->
+  <section class="page" id="page-customers">
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Customer Records</h2>
+        <div class="table-filters">
+          <select id="filter-plan">
+            <option value="">All Plans</option>
+            <option>Basic</option>
+            <option>Pro</option>
+            <option>Enterprise</option>
+          </select>
+          <select id="filter-churned">
+            <option value="">All Statuses</option>
+            <option value="false">Active</option>
+            <option value="true">Churned</option>
+          </select>
+          <button class="btn-apply" id="btn-filter">Apply</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="customers-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Plan</th><th>Industry</th>
+              <th>MRR</th><th>Tenure</th><th>NPS</th>
+              <th>Feature Use</th><th>Status</th><th>LTV</th>
+            </tr>
+          </thead>
+          <tbody id="customers-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

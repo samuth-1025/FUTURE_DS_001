@@ -1,0 +1,17 @@
+{
+  "auc": 0.6558,
+  "accuracy": 0.72,
+  "precision_churn": 0.5,
+  "recall_churn": 0.2143,
+  "f1_churn": 0.3,
+  "feature_importances": {
+    "plan": 0.05840282751506971,
+    "industry": 0.09665103102675443,
+    "monthly_revenue": 0.061617307306780715,
+    "tenure_days": 0.1917031844970245,
+    "login_frequency": 0.1665270314381083,
+    "support_tickets": 0.12540085225085026,
+    "nps_score": 0.1248051418637721,
+    "feature_usage_pct": 0.17489262410163992
+  }
+}
